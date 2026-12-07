@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#173d2b">
+    <meta name="description" content="Cadastro e consulta dos animais do seu rebanho.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Meu Rebanho</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Meu Rebanho, início">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>Meu Rebanho</span>
+      </a>
+      <button class="install-button" id="install-button" type="button">Instalar app</button>
+    </header>
+
+    <main class="page">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">CONTROLE DO REBANHO</p>
+        <h1 id="page-title">Seus animais</h1>
+        <p class="intro-copy">Cadastre e encontre cada animal pelo nome ou pelo número do brinco.</p>
+      </section>
+
+      <section class="summary" aria-label="Resumo do rebanho">
+        <span class="summary-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 10.5 3.5 8M19 10.5 20.5 8M7 8.5 5.5 6M17 8.5 18.5 6M4 13c0-3.3 3.6-5.5 8-5.5s8 2.2 8 5.5-3.6 6-8 6-8-2.7-8-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M9 13h.01M15 13h.01M10 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <p class="summary-label">Animais cadastrados</p>
+          <p class="summary-number" id="animal-count">0</p>
+        </div>
+      </section>
+
+      <section class="animals-section" aria-labelledby="list-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="list-title">Lista de animais</h2>
+            <p class="section-subtitle">Acompanhe seus animais cadastrados</p>
+          </div>
+          <button class="add-button" id="add-button" type="button">
+            <span aria-hidden="true">+</span>
+            <span class="add-label">Novo animal</span>
+          </button>
+        </div>
+
+        <label class="search-box" for="search-input">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input id="search-input" type="search" placeholder="Buscar por nome ou brinco" autocomplete="off">
+        </label>
+
+        <p class="list-message" id="list-message" role="status" aria-live="polite"></p>
+        <div class="animal-list" id="animal-list"></div>
+      </section>
+    </main>
+
+    <dialog class="dialog" id="animal-dialog" aria-labelledby="form-title">
+      <form class="dialog-card" id="animal-form" novalidate>
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">CADASTRO DO REBANHO</p>
+            <h2 id="form-title">Novo animal</h2>
+          </div>
+          <button class="icon-button" id="close-form" type="button" aria-label="Fechar">×</button>
+        </div>
+
+        <label class="field" for="tag-input">
+          <span>Número do brinco <span class="required">*</span></span>
+          <input id="tag-input" name="tag" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 012" required>
+          <small class="field-hint">Obrigatório e exclusivo. Os zeros à esquerda serão mantidos.</small>
+          <small class="field-error" id="tag-error" aria-live="polite"></small>
+        </label>
+
+        <label class="field" for="type-input">
+          <span>Tipo de animal <span class="required">*</span></span>
+          <select id="type-input" name="type" required>
+            <option value="">Selecione</option>
+            <option value="Vaca">Vaca</option>
+            <option value="Novilha">Novilha</option>
+            <option value="Bezerro">Bezerro</option>
+            <option value="Boi">Boi</option>
+          </select>
+          <small class="field-error" id="type-error" aria-live="polite"></small>
+        </label>
+
+        <label class="field" for="name-input">
+          <span>Nome <span class="optional">(opcional)</span></span>
+          <input id="name-input" name="name" type="text" autocomplete="off" placeholder="Ex.: Estrela">
+        </label>
+
+        <div class="form-actions">
+          <button class="secondary-button" id="cancel-form" type="button">Cancelar</button>
+          <button class="primary-button" type="submit">Salvar animal</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="detail-dialog" aria-labelledby="detail-title">
+      <section class="dialog-card detail-card">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">FICHA DO ANIMAL</p>
+            <h2 id="detail-title">Animal</h2>
+          </div>
+          <button class="icon-button" id="close-detail" type="button" aria-label="Fechar">×</button>
+        </div>
+        <div id="animal-details"></div>
+        <div class="form-actions detail-actions">
+          <button class="secondary-button danger-button" id="delete-button" type="button">Excluir</button>
+          <button class="primary-button" id="edit-button" type="button">Editar ficha</button>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog class="dialog" id="install-dialog" aria-labelledby="install-title">
+      <section class="dialog-card">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">ACESSO RÁPIDO</p>
+            <h2 id="install-title">Instalar no celular</h2>
+          </div>
+          <button class="icon-button" id="close-install" type="button" aria-label="Fechar">×</button>
+        </div>
+        <p class="install-instructions" id="install-instructions"></p>
+        <button class="primary-button full-button" id="install-ok" type="button">Entendi</button>
+      </section>
+    </dialog>
+
+    <footer class="footer">Seus dados ficam salvos neste aparelho.</footer>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
