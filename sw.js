@@ -1,4 +1,4 @@
-const CACHE_NAME = "meu-rebanho-v2";
+const CACHE_NAME = "meu-rebanho-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -28,14 +28,15 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) =>
-      cached || fetch(event.request).then((response) => {
-        if (response.ok && new URL(event.request.url).origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
+    fetch(event.request)
+      .then((response) => {
+        if (!response.ok || new URL(event.request.url).origin !== self.location.origin) return response;
+        const copy = response.clone();
+        return caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).then(() => response);
       })
-    )
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || Response.error();
+      })
   );
 });
