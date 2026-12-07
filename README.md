@@ -8,9 +8,16 @@ Abra `index.html` no navegador para testar o cadastro, a lista e a ficha. Use **
 
 Pesquise por nome ou brinco e toque em um animal para ver a ficha. A ficha também permite editar ou excluir o cadastro.
 
+## Acesso online e atualizações
+
+- **App:** https://souzadev1.github.io/app-rural/
+- **Código-fonte:** https://github.com/SouzaDev1/app-rural
+
+As alterações publicadas na branch `main` são implantadas pelo GitHub Pages. Aguarde a implantação terminar e abra o app novamente com internet para receber a versão mais recente.
+
 ## Instalação no celular
 
-O app está preparado para instalação e uso offline depois do primeiro acesso. Para instalar em celulares, os arquivos precisam estar publicados em um endereço seguro HTTPS. Abrir o arquivo diretamente no computador serve para demonstração, mas não libera a instalação nem o funcionamento offline.
+O app está preparado para instalação pelo endereço HTTPS acima e para uso offline depois do primeiro acesso. Abrir o arquivo diretamente no computador serve para demonstração, mas não libera a instalação nem o funcionamento offline.
 
 - **Android:** abra o endereço HTTPS no Chrome e escolha **Instalar app** ou **Adicionar à tela inicial**.
 - **iPhone:** abra o endereço HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**.
