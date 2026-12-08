@@ -1,4 +1,4 @@
-const CACHE_NAME = "meu-rebanho-v3";
+const CACHE_NAME = "meu-rebanho-v4";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -17,6 +17,8 @@ let animals = loadAnimals();
 let editingId = null;
 let selectedAnimalId = null;
 let installPrompt = null;
+let serviceWorkerRegistration = null;
+let isRefreshingApp = false;
 
 function loadAnimals() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -234,21 +236,77 @@ tagInput.addEventListener("input", () => setTagError(""));
 typeInput.addEventListener("change", () => setTypeError(""));
 
 function showInstallInstructions() {
-  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const userAgent = navigator.userAgent;
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent);
+  const isAndroid = /Android/i.test(userAgent);
+  const installStatus = document.querySelector("#install-status");
+  installStatus.textContent = "";
+  document.querySelector("#install-title").textContent = "Instalar no celular";
   document.querySelector("#install-instructions").textContent = isAppleMobile
-    ? "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. O sistema abre como um app e continua funcionando sem internet depois do primeiro acesso."
-    : "No Chrome, abra o menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. O sistema abre como um app e continua funcionando sem internet depois do primeiro acesso.";
+    ? "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”."
+    : isAndroid
+      ? "No Chrome atualizado, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. Se usar outro navegador, procure “Instalar app” ou “Adicionar à tela inicial” no menu. O nome e o ícone exibidos serão Meu Rebanho."
+      : "Para instalar no Android, abra este endereço no Chrome atualizado e escolha “Instalar app” ou “Adicionar à tela inicial” no menu ⋮. No iPhone, abra no Safari e use “Compartilhar” > “Adicionar à Tela de Início”.";
+  installStatus.textContent = "A confirmação do navegador é normal. Confira se o endereço é souzadev1.github.io antes de instalar. Depois do primeiro acesso, o app pode funcionar sem internet.";
   installDialog.showModal();
 }
 
+function isAppInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+function updateInstallButton() {
+  document.querySelector("#install-button").textContent = isAppInstalled()
+    ? "Verificar atualização"
+    : "Instalar app";
+}
+
+async function checkForAppUpdates() {
+  const installStatus = document.querySelector("#install-status");
+  document.querySelector("#install-title").textContent = "Atualizar Meu Rebanho";
+  document.querySelector("#install-instructions").textContent = "Conecte-se à internet e toque em verificar. Se houver uma versão nova, o app será atualizado e reaberto automaticamente.";
+  installStatus.textContent = "";
+  installDialog.showModal();
+
+  try {
+    if (!("serviceWorker" in navigator)) {
+      installStatus.textContent = "Este navegador não oferece atualização automática do app. Abra o endereço do Meu Rebanho no navegador para ver a versão mais recente.";
+      return;
+    }
+
+    serviceWorkerRegistration = serviceWorkerRegistration || await navigator.serviceWorker.getRegistration();
+    if (!serviceWorkerRegistration) {
+      installStatus.textContent = "Não foi possível verificar a atualização agora. Conecte-se à internet e abra o app novamente.";
+      return;
+    }
+
+    await serviceWorkerRegistration.update();
+    installStatus.textContent = "Verificação concluída. Se houver uma versão nova, o app será reaberto com a atualização.";
+  } catch (error) {
+    console.error("Não foi possível verificar atualizações do app.", error);
+    installStatus.textContent = "Não foi possível verificar agora. Confira sua conexão e tente novamente.";
+  }
+}
+
 document.querySelector("#install-button").addEventListener("click", async () => {
+  if (isAppInstalled()) {
+    await checkForAppUpdates();
+    return;
+  }
+
   if (!installPrompt) {
     showInstallInstructions();
     return;
   }
 
-  await installPrompt.prompt();
+  const prompt = installPrompt;
   installPrompt = null;
+  const result = await prompt.prompt();
+  if (result.outcome === "accepted") {
+    document.querySelector("#install-status").textContent = "Instalação iniciada. O app Meu Rebanho ficará na tela inicial do aparelho.";
+  } else {
+    showInstallInstructions();
+  }
 });
 document.querySelector("#close-install").addEventListener("click", () => installDialog.close());
 document.querySelector("#install-ok").addEventListener("click", () => installDialog.close());
@@ -260,14 +318,36 @@ window.addEventListener("beforeinstallprompt", (event) => {
 
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
+  updateInstallButton();
+  const installStatus = document.querySelector("#install-status");
+  installStatus.textContent = "Meu Rebanho foi instalado. As atualizações serão aplicadas ao abrir o app com internet.";
 });
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((error) => {
-      console.error("Não foi possível preparar o acesso offline.", error);
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || isRefreshingApp) return;
+      isRefreshingApp = true;
+      window.location.reload();
     });
+
+    navigator.serviceWorker.register("./sw.js")
+      .then(async (registration) => {
+        serviceWorkerRegistration = registration;
+        await registration.update();
+      })
+      .catch((error) => {
+        console.error("Não foi possível preparar o acesso offline ou verificar atualizações.", error);
+      });
   });
 }
 
+updateInstallButton();
+const displayMode = window.matchMedia("(display-mode: standalone)");
+if (displayMode.addEventListener) {
+  displayMode.addEventListener("change", updateInstallButton);
+} else {
+  displayMode.addListener(updateInstallButton);
+}
 renderAnimals();
