@@ -19,6 +19,7 @@ let selectedAnimalId = null;
 let installPrompt = null;
 let serviceWorkerRegistration = null;
 let isRefreshingApp = false;
+let appWasInstalled = false;
 
 function loadAnimals() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -252,7 +253,7 @@ function showInstallInstructions() {
 }
 
 function isAppInstalled() {
-  return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  return appWasInstalled || window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 }
 
 function updateInstallButton() {
@@ -318,6 +319,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
 
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
+  appWasInstalled = true;
   updateInstallButton();
   const installStatus = document.querySelector("#install-status");
   installStatus.textContent = "Meu Rebanho foi instalado. As atualizações serão aplicadas ao abrir o app com internet.";
