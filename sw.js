@@ -1,4 +1,4 @@
-const CACHE_NAME = "meu-rebanho-v5";
+const CACHE_NAME = "meu-rebanho-v6";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const APP_FILES = [
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",
+  "./farm-background.jpg",
 ];
 
 self.addEventListener("install", (event) => {

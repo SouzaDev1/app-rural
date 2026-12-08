@@ -25,12 +25,21 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
-  background: var(--page);
+  background-color: var(--page);
+  background-image: linear-gradient(rgba(247, 249, 246, 0.9), rgba(247, 249, 246, 0.92)), url("./farm-background.jpg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -265,6 +274,35 @@ h2 {
   color: #9aa39d;
 }
 
+.filter-bar {
+  margin: 13px 0 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.filter-chip {
+  min-height: 33px;
+  padding: 0 12px;
+  border: 1px solid #dfe7df;
+  border-radius: 999px;
+  color: #536056;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 650;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.filter-chip:hover {
+  border-color: #9bb9a0;
+}
+
+.filter-chip.is-active {
+  border-color: var(--green-800);
+  color: white;
+  background: var(--green-800);
+}
+
 .list-message {
   min-height: 12px;
   margin: 11px 1px 5px;
@@ -288,7 +326,7 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 12px;
   color: inherit;
-  background: white;
+  background: rgba(255, 255, 255, 0.96);
   text-align: left;
   transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
@@ -333,6 +371,16 @@ h2 {
   gap: 7px;
   color: var(--muted);
   font-size: 11px;
+}
+
+.animal-status {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: #647168;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tag-badge {
@@ -449,7 +497,8 @@ h2 {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 44px;
   margin-top: 7px;
@@ -462,14 +511,43 @@ h2 {
   font-size: 14px;
 }
 
+.field textarea {
+  min-height: 90px;
+  padding: 11px 12px;
+  resize: vertical;
+}
+
 .field input:focus,
-.field select:focus {
+.field select:focus,
+.field textarea:focus {
   border-color: #84aa8c;
   box-shadow: 0 0 0 3px rgba(47, 112, 75, 0.1);
 }
 
 .field input[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+.field textarea[aria-invalid="true"],
+.field select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+.form-note {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.form-error:empty {
+  display: none;
 }
 
 .field-hint,
@@ -538,6 +616,103 @@ h2 {
 
 .detail-actions {
   justify-content: space-between;
+}
+
+.history-section {
+  margin-top: 21px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.history-heading {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.history-heading h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+
+.history-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.history-add-button {
+  min-height: 36px;
+  padding: 0 10px;
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.event-list {
+  display: grid;
+  gap: 9px;
+}
+
+.event-card {
+  padding: 12px 13px;
+  border: 1px solid #edf0ed;
+  border-radius: 9px;
+  background: #fbfcfb;
+}
+
+.event-card-heading {
+  margin-bottom: 6px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 720;
+  line-height: 1.4;
+}
+
+.event-date {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.event-category {
+  width: fit-content;
+  margin-bottom: 7px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: var(--green-800);
+  background: var(--green-100);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.event-description {
+  margin: 0;
+  color: #5f6b62;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.history-empty {
+  margin: 0;
+  padding: 15px 12px;
+  border: 1px dashed #d7dfd7;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .danger-button {
@@ -650,6 +825,14 @@ h2 {
   .section-subtitle {
     max-width: 205px;
     font-size: 11px;
+  }
+
+  .form-grid {
+    column-gap: 9px;
+  }
+
+  .history-heading {
+    align-items: flex-start;
   }
 
   .add-button {

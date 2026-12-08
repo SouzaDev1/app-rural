@@ -63,6 +63,14 @@
           <input id="search-input" type="search" placeholder="Buscar por nome ou brinco" autocomplete="off">
         </label>
 
+        <nav class="filter-bar" id="filter-bar" aria-label="Filtrar animais por tipo">
+          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
+          <button class="filter-chip" type="button" data-filter="Vaca" aria-pressed="false">Vaca</button>
+          <button class="filter-chip" type="button" data-filter="Novilha" aria-pressed="false">Novilha</button>
+          <button class="filter-chip" type="button" data-filter="Bezerro" aria-pressed="false">Bezerro</button>
+          <button class="filter-chip" type="button" data-filter="Boi" aria-pressed="false">Boi</button>
+        </nav>
+
         <p class="list-message" id="list-message" role="status" aria-live="polite"></p>
         <div class="animal-list" id="animal-list"></div>
       </section>
@@ -102,6 +110,45 @@
           <input id="name-input" name="name" type="text" autocomplete="off" placeholder="Ex.: Estrela">
         </label>
 
+        <div class="form-grid">
+          <label class="field" for="sex-input">
+            <span>Sexo</span>
+            <select id="sex-input" name="sex">
+              <option value="">Não informado</option>
+              <option value="Fêmea">Fêmea</option>
+              <option value="Macho">Macho</option>
+            </select>
+          </label>
+
+          <label class="field" for="birth-date-input">
+            <span>Data de nascimento</span>
+            <input id="birth-date-input" name="birthDate" type="date">
+          </label>
+
+          <label class="field" for="breed-input">
+            <span>Raça</span>
+            <input id="breed-input" name="breed" type="text" placeholder="Ex.: Nelore">
+          </label>
+
+          <label class="field" for="weight-input">
+            <span>Peso (kg)</span>
+            <input id="weight-input" name="weightKg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Opcional">
+          </label>
+        </div>
+
+        <label class="field conditional-field" for="mother-tag-input" data-animal-type="Bezerro,Novilha" hidden>
+          <span>Brinco da mãe <span class="optional">(opcional)</span></span>
+          <input id="mother-tag-input" name="motherTag" type="text" inputmode="numeric" placeholder="Ex.: 027">
+        </label>
+
+        <label class="field conditional-field" for="milk-input" data-animal-type="Vaca" hidden>
+          <span>Produção de leite de hoje (litros)</span>
+          <input id="milk-input" name="milkLiters" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Opcional">
+        </label>
+
+        <p class="form-note">Data, raça, peso e demais informações são opcionais.</p>
+        <p class="field-error form-error" id="animal-form-error" aria-live="polite"></p>
+
         <div class="form-actions">
           <button class="secondary-button" id="cancel-form" type="button">Cancelar</button>
           <button class="primary-button" type="submit">Salvar animal</button>
@@ -119,11 +166,67 @@
           <button class="icon-button" id="close-detail" type="button" aria-label="Fechar">×</button>
         </div>
         <div id="animal-details"></div>
+        <section class="history-section" aria-labelledby="history-title">
+          <div class="history-heading">
+            <div>
+              <h3 id="history-title">Histórico e anotações</h3>
+              <p>Leite, saúde, reprodução, partos e outras atividades</p>
+            </div>
+            <button class="secondary-button history-add-button" id="add-event-button" type="button">+ Nova anotação</button>
+          </div>
+          <div class="event-list" id="event-list"></div>
+        </section>
         <div class="form-actions detail-actions">
           <button class="secondary-button danger-button" id="delete-button" type="button">Excluir</button>
           <button class="primary-button" id="edit-button" type="button">Editar ficha</button>
         </div>
       </section>
+    </dialog>
+
+    <dialog class="dialog" id="event-dialog" aria-labelledby="event-title">
+      <form class="dialog-card" id="event-form" novalidate>
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">FICHA DO ANIMAL</p>
+            <h2 id="event-title">Nova anotação</h2>
+          </div>
+          <button class="icon-button" id="close-event" type="button" aria-label="Fechar">×</button>
+        </div>
+
+        <label class="field" for="event-category-input">
+          <span>Categoria</span>
+          <select id="event-category-input" name="category" required>
+            <option value="Anotação">Anotação</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Vacina">Vacina</option>
+            <option value="Remédio">Remédio</option>
+            <option value="Reprodução">Reprodução</option>
+            <option value="Cria/parto">Cria/parto</option>
+            <option value="Leite">Leite</option>
+          </select>
+        </label>
+
+        <label class="field" for="event-name-input">
+          <span>Título <span class="required">*</span></span>
+          <input id="event-name-input" name="title" type="text" maxlength="100" placeholder="Ex.: Vacina contra febre aftosa" required>
+          <small class="field-error" id="event-title-error" aria-live="polite"></small>
+        </label>
+
+        <label class="field" for="event-date-input">
+          <span>Data <span class="required">*</span></span>
+          <input id="event-date-input" name="date" type="date" required>
+        </label>
+
+        <label class="field" for="event-description-input">
+          <span>Descrição <span class="optional">(opcional)</span></span>
+          <textarea id="event-description-input" name="description" rows="3" maxlength="500" placeholder="Dose, observações ou detalhes da atividade"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button class="secondary-button" id="cancel-event" type="button">Cancelar</button>
+          <button class="primary-button" type="submit">Salvar anotação</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog class="dialog" id="install-dialog" aria-labelledby="install-title">
